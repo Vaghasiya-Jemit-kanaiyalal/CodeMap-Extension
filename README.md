@@ -1,71 +1,23 @@
-# codemap README
+# CodeMap
 
-This is the README for your extension "codemap". After writing up a brief description, we recommend including the following sections.
+Interactive, lazy-loaded codebase visualizer, live runtime tracer, and local security auditor inside VS Code.
 
 ## Features
 
-Describe specific features of your extension including screenshots of your extension in action. Image paths are relative to this README file.
+1. **Static Architecture Map (Runs on Open):** Parses JS/TS/React/Next.js/Node files with `@babel/parser` and renders a layered React Flow graph (`Client` -> `API Routes` -> `Logic` -> `Data / DB`).
+2. **On-Demand AI File Explainer:** Click any node and press **Explain Role** to summarize that single file via local Ollama (`http://localhost:11434`) or an optional OpenAI-compatible API key, cached in `.codemap/cache.json`.
+3. **Live Runtime Tracer & Data Lineage:** Click **Start Live Trace** to spin up a local WebSocket + HTTP `/trace` bridge (`127.0.0.1:4545`), light up active execution paths in real time, and replay steps with the timeline scrubber.
+4. **Local Security & Leak Scanner:** Click **Scan Security & Leaks** for an instant AST + Regex audit detecting hardcoded secrets/DB URIs, `.env` missing from `.gitignore`, sensitive fields in `res.json()`, and unprotected write routes.
 
-For example if there is an image subfolder under your extension project workspace:
+## Usage
 
-\!\[feature X\]\(images/feature-x.png\)
+1. Open a JS/TS/React/Next.js/Express workspace in VS Code.
+2. Run **`CodeMap: Open Architecture Map`** from the Command Palette (`Ctrl+Shift+P`).
+3. Click any file node to inspect connections, AI role summary, security alerts, and runtime data lineage.
 
-> Tip: Many popular extensions utilize animations. This is an excellent way to show off your extension! We recommend short, focused animations that are easy to follow.
+## Settings
 
-## Requirements
-
-If you have any requirements or dependencies, add a section describing those and how to install and configure them.
-
-## Extension Settings
-
-Include if your extension adds any VS Code settings through the `contributes.configuration` extension point.
-
-For example:
-
-This extension contributes the following settings:
-
-* `myExtension.enable`: Enable/disable this extension.
-* `myExtension.thing`: Set to `blah` to do something.
-
-## Known Issues
-
-Calling out known issues can help limit users opening duplicate issues against your extension.
-
-## Release Notes
-
-Users appreciate release notes as you update your extension.
-
-### 1.0.0
-
-Initial release of ...
-
-### 1.0.1
-
-Fixed issue #.
-
-### 1.1.0
-
-Added features X, Y, and Z.
-
----
-
-## Following extension guidelines
-
-Ensure that you've read through the extensions guidelines and follow the best practices for creating your extension.
-
-* [Extension Guidelines](https://code.visualstudio.com/api/references/extension-guidelines)
-
-## Working with Markdown
-
-You can author your README using Visual Studio Code. Here are some useful editor keyboard shortcuts:
-
-* Split the editor (`Cmd+\` on macOS or `Ctrl+\` on Windows and Linux).
-* Toggle preview (`Shift+Cmd+V` on macOS or `Shift+Ctrl+V` on Windows and Linux).
-* Press `Ctrl+Space` (Windows, Linux, macOS) to see a list of Markdown snippets.
-
-## For more information
-
-* [Visual Studio Code's Markdown Support](http://code.visualstudio.com/docs/languages/markdown)
-* [Markdown Syntax Reference](https://help.github.com/articles/markdown-basics/)
-
-**Enjoy!**
+- `codemap.ollamaUrl` (default: `http://localhost:11434`)
+- `codemap.ollamaModel` (default: `llama3.2`)
+- `codemap.apiEndpoint` / `codemap.apiKey` / `codemap.apiModel` (optional external LLM)
+- `codemap.tracePort` (default: `4545`)

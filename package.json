@@ -3,6 +3,8 @@
   "displayName": "CodeMap",
   "description": "Interactive runtime codebase visualizer, data lineage tracker, and security auditor",
   "version": "0.0.1",
+  "publisher": "codemap-dev",
+  "license": "MIT",
   "engines": {
     "vscode": "^1.150.0"
   },
@@ -14,39 +16,84 @@
   "contributes": {
     "commands": [
       {
-        "command": "codemap.helloWorld",
-        "title": "Hello World"
+        "command": "codemap.open",
+        "title": "CodeMap: Open Architecture Map"
       }
-    ]
+    ],
+    "configuration": {
+      "title": "CodeMap",
+      "properties": {
+        "codemap.ollamaUrl": {
+          "type": "string",
+          "default": "http://localhost:11434",
+          "description": "Local Ollama base URL used for on-demand file explanations."
+        },
+        "codemap.ollamaModel": {
+          "type": "string",
+          "default": "llama3.2",
+          "description": "Ollama model name used for file explanations."
+        },
+        "codemap.apiEndpoint": {
+          "type": "string",
+          "default": "",
+          "description": "Optional OpenAI-compatible chat completions endpoint (used when API key is set)."
+        },
+        "codemap.apiKey": {
+          "type": "string",
+          "default": "",
+          "description": "Optional API key for an external OpenAI-compatible LLM provider."
+        },
+        "codemap.apiModel": {
+          "type": "string",
+          "default": "gpt-4o-mini",
+          "description": "Model name used with codemap.apiEndpoint."
+        },
+        "codemap.tracePort": {
+          "type": "number",
+          "default": 4545,
+          "description": "Preferred localhost port for the lazy-loaded Live Runtime Tracer WebSocket/HTTP server."
+        }
+      }
+    }
   },
   "scripts": {
     "vscode:prepublish": "npm run package",
-    "compile": "npm run check-types && npm run lint && node esbuild.js",
+    "build:webview": "npm --prefix webview-ui run build",
+    "compile:extension": "npm run check-types && npm run lint && node esbuild.js",
+    "compile": "npm run compile:extension && npm run build:webview",
     "watch": "npm-run-all -p watch:*",
     "watch:esbuild": "node esbuild.js --watch",
     "watch:tsc": "tsc --noEmit --watch --project tsconfig.json",
-    "package": "npm run check-types && npm run lint && node esbuild.js --production",
+    "package": "npm run check-types && npm run lint && node esbuild.js --production && npm run build:webview",
+    "package:vsix": "npx vsce package --no-dependencies",
     "compile-tests": "tsc -p . --outDir out",
     "watch-tests": "tsc -p . -w --outDir out",
     "pretest": "npm run compile-tests && npm run compile && npm run lint",
     "check-types": "tsc --noEmit",
     "lint": "eslint src",
+    "test:unit": "npm run compile-tests && node --test out/test/features.unit.js",
     "test": "vscode-test"
   },
   "devDependencies": {
-    "@types/vscode": "^1.150.0",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
-    "typescript-eslint": "^8.61.1",
-    "eslint": "^10.5.0",
+    "@types/vscode": "^1.150.0",
+    "@types/ws": "^8.18.2",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.0.0",
+    "@vscode/vsce": "^4.1.1",
     "esbuild": "^0.28.1",
+    "eslint": "^10.5.0",
     "npm-run-all": "^4.1.5",
     "typescript": "^6.0.3",
-    "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0"
+    "typescript-eslint": "^8.61.1"
   },
   "overrides": {
     "diff": "^8.0.4",
     "serialize-javascript": "^7.0.6"
+  },
+  "dependencies": {
+    "@babel/parser": "^8.1.7",
+    "ws": "^8.23.2"
   }
 }
